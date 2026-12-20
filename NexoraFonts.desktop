@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NexoraFonts
+GenericName=Просмотрщик шрифтов
+Comment=Просмотр, сравнение и предварительная установка шрифтов
+Exec=nexorafonts
+Icon=nexorafonts
+Terminal=false
+Categories=Graphics;Utility;
+StartupNotify=true
