@@ -16,6 +16,26 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run tests
-        run: cargo test
+        shell: bash
+        run: |
+          set +e
+          cargo test > /tmp/cargo-test.log 2>&1
+          result=$?
+          cat /tmp/cargo-test.log
+          if [ "$result" -ne 0 ]; then
+            message=$(tail -n 35 /tmp/cargo-test.log | sed 's/%/%25/g; s/\r/%0D/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$message"
+          fi
+          exit "$result"
       - name: Release build
-        run: cargo build --release
+        shell: bash
+        run: |
+          set +e
+          cargo build --release > /tmp/cargo-build.log 2>&1
+          result=$?
+          cat /tmp/cargo-build.log
+          if [ "$result" -ne 0 ]; then
+            message=$(tail -n 35 /tmp/cargo-build.log | sed 's/%/%25/g; s/\r/%0D/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$message"
+          fi
+          exit "$result"
