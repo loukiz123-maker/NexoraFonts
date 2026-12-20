@@ -59,7 +59,7 @@ fn has_kz_glyphs(bytes: &[u8]) -> Option<bool> {
 fn import_preview(path: &Path) -> Result<Face,String> {
     let bytes=std::fs::read(path).map_err(|e|format!("Не удалось прочитать файл: {e}"))?;
     let mut db=Database::new();db.load_font_data(bytes);
-    db.faces().next().and_then(|f|face_from_db(&db,f,true)).ok_or_else(||"Файл повреждён или формат не поддерживается. Используйте TTF, OTF или TTC.".into())
+    let result=db.faces().next().and_then(|f|face_from_db(&db,f,true));result.ok_or_else(||"Файл повреждён или формат не поддерживается. Используйте TTF, OTF или TTC.".into())
 }
 fn install_user_font(face: &Face) -> Result<PathBuf,String> {
     let source=face.path.as_ref().ok_or("Для этого шрифта исходный файл недоступен для копирования.")?;
@@ -93,7 +93,7 @@ impl eframe::App for App {
             ui.separator();ui.columns(2,|cols|{
                 cols[0].heading("Установленные шрифты");egui::ScrollArea::vertical().id_salt("fonts").show(&mut cols[0],|ui|{for i in self.filtered_indices(){let face=&self.faces[i];let selected=self.selected==Some(i);let family=egui::FontFamily::Name(Arc::<str>::from(face.key.as_str()));let text=egui::RichText::new(format!("{}  ·  {}",face.family,face.style)).font(egui::FontId::new(15.,family)).color(if selected{egui::Color32::from_rgb(113,223,210)}else{egui::Color32::WHITE});ui.horizontal(|ui|{if ui.selectable_label(selected,text).clicked(){self.selected=Some(i)}if ui.small_button(if self.favorites.contains(&face.key){"★"}else{"☆"}).clicked(){if !self.favorites.insert(face.key.clone()){self.favorites.remove(&face.key);}}});ui.label(egui::RichText::new(&self.preview_text).font(egui::FontId::new(self.size,egui::FontFamily::Name(Arc::<str>::from(face.key.as_str())))));ui.separator();}});
                 cols[1].heading("Сведения");if let Some(i)=self.selected{let f=&self.faces[i];cols[1].label(egui::RichText::new(&f.family).size(22.).strong());cols[1].label(format!("Начертание: {} · вес: {}",f.style,f.weight));cols[1].label(if f.imported{"Импортированный файл · только предпросмотр"}else if f.is_user{"Установлен в пользовательской папке"}else{"Системный или общий шрифт"});if let Some(path)=&f.path{cols[1].label(format!("Путь: {}",path.display()));if cols[1].button("Скопировать путь").clicked(){ctx.copy_text(path.to_string_lossy().into_owned())}}cols[1].label("Лицензия не проверялась. Не считайте шрифт разрешённым для коммерческого использования без проверки лицензии.");if !f.imported&&!f.is_user&&cols[1].button("Установить в пользовательскую папку…").clicked(){self.confirm_install=Some(i)}if let Some(i)=self.confirm_install{cols[1].separator();cols[1].label("Установить копию в ~/.local/share/fonts? Исходный системный файл не изменяется.");cols[1].horizontal(|ui|{if ui.button("Подтвердить установку").clicked(){self.install_selected(i)}if ui.button("Отмена").clicked(){self.confirm_install=None}});}}else{cols[1].label("Выберите шрифт, чтобы увидеть сведения и путь.");}
-                if !self.status.is_empty(){cols[1].separator();cols[1].label(&self.status)}
+                if !self.status.is_empty(){cols[1].separator();cols[1].label(&self.status);}
             });
             ui.separator();ui.small("Избранное сохраняется локально в ~/.config/nexorafonts. Лицензия каждого шрифта требует отдельной проверки.");
         });save_preferences(self);
