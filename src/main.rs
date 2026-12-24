@@ -100,20 +100,20 @@ const CATALOG: &[CatalogEntry] = catalog!(
     ("Lobster Two", "ofl/lobstertwo/LobsterTwo-Regular.ttf", false), // Latin only
 );
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum FontSource {
     System,
     Web,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tab {
     All,
     Latin,
     Cyrillic,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Face {
     family: String,
     style: String,
@@ -855,6 +855,7 @@ impl eframe::App for App {
             }
             self.font_defs_dirty = true;
         }
+        let had_errors = !errored_now.is_empty();
         for (index, error) in errored_now {
             if let Some(f) = self.faces.get_mut(index) {
                 f.err = Some(error);
@@ -863,7 +864,7 @@ impl eframe::App for App {
                 self.pending -= 1;
             }
         }
-        if !errored_now.is_empty() {
+        if had_errors {
             self.status = "Некоторые веб-шрифты не удалось загрузить (нет сети или CDN недоступен). Системные шрифты работают без сети.".to_string();
         }
 
